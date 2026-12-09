@@ -1,7 +1,7 @@
 # FocusDesk · 个人效率工作台（Vue 3 学习项目）
 
 一个**纯前端、本地优先**的个人效率工作台，把 **番茄钟 + 任务管理 + 专注统计** 合并到一个应用里。
-项目严格按照 [`DESIGN.md`](./DESIGN.md) 的五轮迭代计划开发，目标是把 Vue 3 官方文档「基础 + 进阶」的主要能力在真实业务里各落地一次，并配套一套结合源码的教程（见 [`docs/`](./docs/README.md)）。
+项目前 5 轮严格按照 [`DESIGN.md`](./DESIGN.md) 的迭代计划开发，第 6 轮按真实使用反馈做了 UI/UX 重构（全断点响应式、移除首次引导、重做 5 套配色），目标是把 Vue 3 官方文档「基础 + 进阶」的主要能力在真实业务里各落地一次，并配套一套结合源码的教程（见 [`docs/`](./docs/README.md)）。
 
 - 技术栈：Vue 3.5（`<script setup>`）+ Vite 7 + Vue Router 4 + Pinia 3 + ECharts 6，纯 CSS + CSS 变量，零 UI 组件库。
 - 数据：全部保存在浏览器 `localStorage`，无后端、无账号，可导出 JSON 备份。
@@ -14,9 +14,9 @@
 - **今日专注（番茄钟）**：25/5/15 分钟可配置，专注 → 短休息 → 长休息状态机；时间戳校准，切后台/刷新不漂移；暂停后刷新可精确恢复；可关联任务、完成后自动回写番茄数与统计。
 - **任务管理**：增删改查、状态循环（待办/进行中/完成）、优先级、标签、截止日期（逾期标红）、预计/完成番茄数；状态 chips + 关键词/优先级/状态筛选 + 三种排序；原生 HTML5 拖拽排序；`TransitionGroup` 增删动画；超过 300 条自动启用虚拟滚动。
 - **专注统计**：今日分钟/番茄数、连续天数、累计时长；近 7 天柱状图、标签分布环形图（ECharts 按需引入）；所有数字由原始 session 实时派生。
-- **设置中心**：通用（时长/自动开始/提示音）、外观（亮/暗/跟随系统 + 5 种强调色，整站 CSS 变量换肤、首屏防闪烁）、数据（JSON 导入导出、清空、一键造 1000 条压测任务与近 7 天演示记录）。
-- **首次引导**：路由守卫拦截未引导用户到三步引导页，完成后不再拦截。
-- **工程化**：路由懒加载 + 分包、自定义指令（`v-focus`/`v-debounce`）、Teleport 弹窗、keep-alive 缓存、ESLint + Prettier、响应式适配移动端。
+- **设置中心**：通用（时长/自动开始/提示音）、外观（亮/暗/跟随系统 + 5 套强调色 `indigo/pine/terracotta/raspberry/mono`，每套亮暗双版本，整站 CSS 变量换肤、首屏防闪烁、旧配色 key 自动迁移）、数据（JSON 导入导出、清空、一键造 1000 条压测任务与近 7 天演示记录）。
+- **响应式布局**：`clamp()` 流式尺寸 + Flex/Grid 撑满链，1920 宽屏不浪费、手机/平板/浏览器缩放均无横向溢出；今日页左计时器 `sticky` 吸附、右列撑满；≤900px 侧栏变底部 Tab（含安全区适配）。
+- **工程化**：路由懒加载 + 分包、自定义指令（`v-focus`/`v-debounce`）、Teleport 弹窗、keep-alive 缓存、ESLint + Prettier、全断点响应式。
 
 ---
 
@@ -32,7 +32,7 @@ npm run lint       # ESLint 检查并自动修复
 npm run format     # Prettier 格式化
 ```
 
-首次打开会进入引导页，点完「开始使用」进入今日页。想快速看图表/虚拟列表：**设置 → 数据管理 → 生成演示记录 / 生成压测任务**。
+首次打开直接进入今日专注页（无引导步骤）。想快速看图表/虚拟列表：**设置 → 数据管理 → 生成演示记录 / 生成压测任务**。
 
 > 所有数据都在浏览器 `localStorage`（键名统一 `focusdesk:` 前缀），可在「设置 → 数据管理」导出备份或一键清空。
 
@@ -42,7 +42,7 @@ npm run format     # Prettier 格式化
 
 ```
 focus-desk/
-├── DESIGN.md                     # 详细设计文档（五轮计划、数据模型、验收标准）
+├── DESIGN.md                     # 原始设计文档（五轮计划、数据模型、验收标准；第 6 轮变更见文首说明）
 ├── README.md                     # 本文件：说明 + 五轮学习记录
 ├── docs/                         # ★ 配套 Vue 教程（结合本项目真实代码）
 │   ├── README.md                 #   教程总览与学习路线
@@ -55,8 +55,10 @@ focus-desk/
 │   ├── 07-指令-过渡-动态组件.md
 │   ├── 08-性能优化实战.md
 │   ├── 09-浏览器基础与工程实践.md
-│   └── 10-TypeScript迁移指南.md
-├── index.html                    # 含首屏主题防闪烁内联脚本
+│   ├── 10-TypeScript迁移指南.md
+│   ├── 11-响应式布局与配色系统.md
+│   └── assets/                   # 教程配图（多视口布局、5 套配色截图）
+├── index.html                    # 含首屏主题/配色防闪烁与旧 key 迁移内联脚本
 ├── vite.config.js                # @别名 + manualChunks 分包
 ├── eslint.config.js              # ESLint 9 flat config
 ├── .prettierrc.json
@@ -74,7 +76,7 @@ focus-desk/
     │   ├── layout/               # AppLayout(具名插槽)/AppHeader/AppSidebar
     │   ├── timer/                # TimerRing(SVG 环)/TimerControls
     │   └── task/                 # TaskItem/TaskForm/TaskFilter
-    ├── views/                    # Today/Tasks/TaskDetail/Stats/Onboarding/NotFound
+    ├── views/                    # Today/Tasks/TaskDetail/Stats/NotFound（引导页已移除）
     │   └── settings/             # SettingsLayout + General/Appearance/Data
     └── types/models.d.ts          # TS 迁移参考类型（教程 10 引用）
 ```
@@ -97,10 +99,11 @@ focus-desk/
 | 8 | [08 性能优化实战](./docs/08-性能优化实战.md) | R5 | 虚拟列表、shallowRef、分包、ECharts 按需、Lighthouse |
 | 9 | [09 浏览器基础与工程实践](./docs/09-浏览器基础与工程实践.md) | 贯穿 | 存储/事件/定时器/时区/文件/CSS/规范 |
 | 10 | [10 TypeScript 迁移指南](./docs/10-TypeScript迁移指南.md) | R4 | 配置、类型、逐文件迁移、vue-tsc 零报错 |
+| 11 | [11 响应式布局与配色系统](./docs/11-响应式布局与配色系统.md) | R6 | 流式布局、sticky、100dvh、SVG 自适应环、CSS 变量多主题、暗色双属性、FOUC/迁移 |
 
 ---
 
-## 5. 五轮学习记录（每轮：新增能力 / 踩过的坑 / 如何解决）
+## 5. 六轮学习记录（每轮：新增能力 / 踩过的坑 / 如何解决）
 
 > 这份记录就是设计文档第 10 节要求的「面试讲稿」，所有坑都是开发中真实遇到并修复的。
 
@@ -143,7 +146,7 @@ focus-desk/
 4. **滚动恢复分两种容器**。`scrollBehavior` 的 `savedPosition` 只对窗口主滚动生效；虚拟列表的内部滚动容器要在 `useVirtualList` 里自己管理 `scrollTop` 并在筛选后 `resetScroll()`。
 5. **守卫里用 store 的时序**。`router.beforeEach` 中调用 `useSettingsStore()`，必须保证 `app.use(createPinia())` 在 `app.use(router)` 之前（`main.js` 已按此顺序）。
 
-**验收**：首次进入被守卫带到 `/onboarding`、完成后不再拦截；`/tasks/:id` 返回列表滚动位置恢复；构建产物中 `/stats` 为独立 chunk（实测 `StatsView` 约 4.2KB，echarts 独立 527KB chunk，仅访问统计页时加载）。
+**验收**：首次进入被守卫带到 `/onboarding`、完成后不再拦截（注：该引导功能已在第 6 轮按反馈移除，守卫现仅保留标题逻辑，见下文第 6 轮）；`/tasks/:id` 返回列表滚动位置恢复；构建产物中 `/stats` 为独立 chunk（实测 `StatsView` 约 4.2KB，echarts 独立 527KB chunk，仅访问统计页时加载）。
 
 ### 第 4 轮：指令、动画、动态组件与 TS 迁移
 
@@ -174,19 +177,38 @@ focus-desk/
 
 **验收**：1000 条任务滚动流畅（DOM 节点数从 1000 降到 17）；`npm run build` 通过且页面/依赖正确分包；README 与 docs 记录每轮学习与踩坑。
 
+### 第 6 轮：响应式布局重构 + 移除引导 + 五套配色（UI/UX 打磨）
+
+**新增能力**：`clamp()` 流式尺寸、Flex/Grid 撑满链、`sticky` 吸附、`100dvh` 动态视口、SVG `viewBox` + `aspect-ratio` 自适应环、`overflow-x:clip` 兜底、CSS 变量三层令牌与 5 套强调色 × 亮/暗双版本、首屏防闪烁与旧 key 迁移、移动端底部 Tab 与安全区适配。
+
+**踩坑与解决**：
+
+1. **宽屏两侧大空白**。旧 `.page{max-width:1080px}` 在 1920 屏两侧各空约 300px。解决：放宽到 `1480px`，固定 padding 改为 `clamp()` 流式留白，宽屏充分利用、超宽屏仍保留可读行宽。
+2. **等高拉伸导致卡片内部空白（本轮最隐蔽的坑）**。今日页两列默认 `align-items:stretch` 等高，右列任务多把行撑高后，左计时器卡被拉高、内容 `justify-content:center` 居中，卡片顶部空出一大块。解决：容器改 `align-items:flex-start`，左卡 `align-self:flex-start` 按内容定高 + `position:sticky` 吸附，右列保留 `align-self:stretch` 撑满；单列断点（≤1024）再取消 sticky。
+3. **`1fr` 撑破容器**。Grid `1fr` 最小尺寸是内容 min-content，长内容会撑出横向滚动。解决：第二列改 `minmax(0,1fr)`，Flex 子项补 `min-width:0`。
+4. **手机地址栏遮挡 + 横向溢出**。`100vh` 在手机上偏大，改 `100dvh`（保留 `vh` 兜底）；`html,body{overflow-x:clip}` 兜底且不破坏 sticky（不用 `hidden`）。
+5. **圆环 JS 测宽的时序问题**。改为纯 CSS：容器 `width:100%;max-width:300px;aspect-ratio:1` + SVG `viewBox` 矢量缩放，零 JS 监听。
+6. **暗色不能直接用亮色主色**。`#4f46e5` 放到深底发闷，需提亮到 `#818cf8`；浅主色上白字对比不足，按钮文字改用深色 `--accent-contrast:#141633`。用双属性选择器 `[data-theme='dark'][data-accent='indigo']` 提高特异性覆盖，避免 `!important`。
+7. **旧配色 key 兼容**。老用户 localStorage 里是 `violet/blue/teal/rose/amber`，在 `index.html` 内联脚本与 `settings.js` 各放一份迁移映射（首屏防闪烁 + 挂载后状态一致），幂等。
+8. **ECharts 不跟随强调色**。Canvas 不识别 CSS 变量，且原 watch 只监听亮暗主题。解决：`getComputedStyle` 取 `--accent` 计算值，watch 同时监听 `resolvedTheme` 与 `settings.accent` 后 `setOption` 重绘。
+9. **移除首次引导的减法**。按反馈删除 `/onboarding` 路由、守卫拦截、`onboarded` 字段与 `completeOnboarding` action、`App.vue` 的 `meta.blank` 全屏分支，守卫只保留 `document.title`；首次进入直达今日页。
+
+**验收**：1920/1366/1024/768/390 五视口几何体检无横向溢出、列数与侧栏形态正确；5 套配色 × 亮/暗变量切换正确、旧 key 自动迁移；390 视口 `scrollWidth=390`、零溢出元素；8 条路由 0 console 警告；`lint` 与 `build` 通过。详见 [docs/11](./docs/11-响应式布局与配色系统.md)。
+
 ---
 
 ## 6. 已完成的真实验证（开发闭环）
 
 项目不仅「能构建」，还在真实浏览器（内置浏览器自动化）里跑通了核心流程，全程**零控制台 error/warn**：
 
-- **引导守卫**：首次访问 `/` 被重定向到 `/onboarding`，`meta.blank` 全屏布局生效（无侧边栏）；走完三步后进入 `/`。
+- **无引导直达（第 6 轮）**：全新用户首次访问 `/` 直接渲染今日页，无 `/onboarding` 重定向、无引导遮罩，默认 `theme=system` + `accent=indigo`。
 - **番茄钟**：开始后 2.3s 内 `25:00 → 24:57`、状态「专注中」、出现暂停按钮；暂停后时间冻结；`localStorage.focusdesk:timer` 正确写入（`isRunning:false`、`elapsedBeforePause`、`startedAt:null`）；**刷新页面精确恢复 24:57 暂停态并显示「继续」**。
 - **任务**：新建任务后列表出现、`focusdesk:tasks` 持久化、表单自动收起；详情动态路由 `/tasks/:id` 正常；`v-debounce` 搜索 `661` 精确过滤出 1 条（结果 ≤300 自动切普通列表）。
 - **统计**：造 20 条近 7 天记录后，今日 50 分钟 / 2 个番茄 / 连续 7 天 / 累计 8 小时 20 分，柱状图 canvas 正常渲染（353×320），无报错。
 - **虚拟列表**：造 1000 条任务，DOM 仅 17 行、占位高 112000px；滚动到 50000px 首行 `translateY(49280px)` 正确；加 `v-memo` 后勾选状态更新正常。
-- **主题与设置**：切暗色 + 蓝色强调色后 `<html data-theme="dark" data-accent="blue">` 与 localStorage 同步；设置三个嵌套子路由（通用/外观/数据）正常；`/this-page-does-not-exist` 进 404。
-- **构建**：`npm run build` 退出码 0，682 个模块，各懒加载页面独立 chunk，echarts 独立 chunk。
+- **主题与设置**：亮/暗/跟随系统 × 5 套强调色切换后 `<html data-theme data-accent>` 与 localStorage 同步（暗色走双属性覆盖）；旧存档 `accent=blue` 首次加载自动迁移为 `indigo`；设置三个嵌套子路由（通用/外观/数据）正常；`/this-page-does-not-exist` 进 404。
+- **响应式与配色（第 6 轮）**：CDP 设备模拟 1920/1366/1024/768/390 五视口，均无横向溢出（390 下 `scrollWidth=390`、零溢出元素），侧栏在 ≤900 变底部 Tab、今日页在 ≤1024 变单列；5 套配色亮/暗各 5 组变量逐一切换校验通过。
+- **构建**：`npm run build` 退出码 0，各懒加载页面独立 chunk，echarts 独立 chunk（模块数随代码迭代略有变化，以实际构建输出为准）。
 
 > 你可以按「快速开始」复现以上所有流程；`设置 → 数据管理` 里的造数按钮是为这些验证准备的。
 
@@ -201,7 +223,6 @@ focus-desk/
 | `/tasks/:id` | 任务详情 | ✅ | ❌ |
 | `/stats` | 专注统计 | ✅ | ❌ |
 | `/settings` → `general/appearance/data` | 设置（嵌套） | 父否/子是 | ✅（两层缓存） |
-| `/onboarding` | 首次引导（全屏 blank） | ✅ | ❌ |
 | `/:pathMatch(.*)*` | 404 | ✅ | ❌ |
 
 存储键：`focusdesk:settings` / `focusdesk:tasks` / `focusdesk:sessions` / `focusdesk:timer` / `focusdesk:version`。
@@ -224,7 +245,7 @@ focus-desk/
 
 ## 9. Git 提交与 tag 建议
 
-设计文档要求每轮结束打 `v0.1`~`v0.5`，commit 用 `feat:/fix:/refactor:/docs:/chore:`。当前仓库是完整交付状态，建议你按五轮节奏重新组织提交历史作为学习轨迹：
+设计文档要求每轮结束打 `v0.1`~`v0.5`（第 6 轮 UI/UX 重构可打 `v0.6`），commit 用 `feat:/fix:/refactor:/docs:/chore:`。当前仓库是完整交付状态，建议你按迭代节奏重新组织提交历史作为学习轨迹：
 
 ```bash
 git init
@@ -250,6 +271,6 @@ SSR / Nuxt、渲染函数与 JSX、单元测试（Vitest）、Vue 插件开发�
 2. 按 `docs/` 顺序读，每篇都打开对应源码对照；
 3. 完成每篇末尾的「动手练习」；
 4. 最后照 [docs/10](./docs/10-TypeScript迁移指南.md) 亲手把项目迁成 TS，让 `vue-tsc` 零报错；
-5. 用第 5 节的五轮记录准备面试讲述。
+5. 用第 5 节的六轮记录准备面试讲述（第 6 轮的响应式与配色重构是很好的「CSS / 设计系统」实战素材）。
 
 祝学习顺利。

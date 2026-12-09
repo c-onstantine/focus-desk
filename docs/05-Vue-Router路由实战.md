@@ -3,7 +3,7 @@
 > 对应设计第 3 轮。本篇回答：
 > 1. 路由表怎么组织？`path / name / component / meta / children / props` 各是什么？
 > 2. 嵌套路由（设置页）和动态参数（任务详情）怎么写？
-> 3. 全局守卫如何实现「未引导先跳引导页」和统一标题？
+> 3. 全局守卫如何统一设置浏览器标题？（早期版本曾用守卫做「首次引导拦截」，现已按反馈移除，演进见第 6 节）
 > 4. 懒加载为什么能拆 chunk？`meta` 如何驱动标题、缓存、布局？
 > 5. `keep-alive` 的 `include` 为什么按组件 name 匹配？`onActivated` 何时触发？
 > 6. history 与 hash 模式的区别？为什么刷新 `/tasks` 会 404，Nginx 怎么配？
@@ -71,7 +71,6 @@ export const routes = [
       { path: 'data', name: 'SettingsData', component: () => import('@/views/settings/DataSettings.vue'), meta: { title: '数据管理', keepAlive: true } }
     ]
   },
-  { path: '/onboarding', name: 'Onboarding', component: () => import('@/views/OnboardingView.vue'), meta: { title: '欢迎使用', keepAlive: false, blank: true } },
   { path: '/:pathMatch(.*)*', name: 'NotFound', component: () => import('@/views/NotFoundView.vue'), meta: { title: '页面不存在', keepAlive: false } }
 ]
 ```
@@ -168,7 +167,7 @@ function removeTask() {
 }
 ```
 
-`router.push` 还支持 `query`（`?tab=done`）、`replace`（不留下历史记录，引导完成后用 `router.replace('/')` 避免按后退又回到引导页）。
+`router.push` 还支持 `query`（`?tab=done`）、`replace`（不留下历史记录，例如表单提交成功后用 `router.replace('/')`，避免按后退又回到已完成的中间页）。
 
 ### 4.3 路由参数变化时组件复用的坑
 
@@ -198,31 +197,35 @@ dist/assets/index-....js             13.74 kB
 
 ---
 
-## 6. 全局守卫：引导拦截与统一标题
+## 6. 全局守卫：统一标题（附「引导拦截」的演进）
 
-`src/router/guards.js`：
+当前 `src/router/guards.js` 只做一件事——根据 `meta.title` 统一设置浏览器标签页标题：
 
 ```js
 export function registerGuards(router) {
   router.beforeEach((to) => {
-    // 1. 统一设置 document.title
     const title = to.meta?.title
     document.title = title ? `${title} · FocusDesk` : 'FocusDesk · 个人效率工作台'
-
-    // 2. 首次引导拦截
-    const settingsStore = useSettingsStore()
-    const onboarded = settingsStore.settings.onboarded
-
-    if (!onboarded && to.name !== 'Onboarding') {
-      return { name: 'Onboarding' }   // 未引导：任何页面都重定向到引导
-    }
-    if (onboarded && to.name === 'Onboarding') {
-      return { name: 'Today' }         // 已引导：访问引导页直接回首页
-    }
     return true
   })
 }
 ```
+
+> **演进：曾经的「首次引导拦截」为什么被移除？**
+> 项目早期版本用守卫读取 `settings.onboarded`，未完成引导就重定向到 `/onboarding`（一个 `meta.blank` 全屏页）。后来按实际使用反馈，首次进入应直接看到核心的番茄钟，引导反而多了一步操作，于是做了「减法」：
+> 1. 删除 `/onboarding` 路由，并物理删除 `OnboardingView.vue`；
+> 2. 删除 `settings.onboarded` 字段与 `completeOnboarding()` action；
+> 3. 守卫只保留标题逻辑，`App.vue` 也不再需要 `meta.blank` 全屏分支，始终渲染 `AppLayout`。
+>
+> 守卫本身的写法（`beforeEach` 返回路由对象重定向、`meta` 驱动行为）依然成立，只是业务上不再需要。若未来要恢复引导或登录鉴权，在守卫里加回判断即可：
+>
+> ```js
+> // 仅作演示：鉴权 / 引导类访问控制的通用写法
+> router.beforeEach((to) => {
+>   if (!isLoggedIn() && to.name !== 'Login') return { name: 'Login' }
+>   return true
+> })
+> ```
 
 ### 6.1 守卫的执行时机与返回值
 
@@ -232,7 +235,7 @@ export function registerGuards(router) {
 
 ### 6.2 为什么 Pinia 必须先注册
 
-守卫里调用了 `useSettingsStore()`，而 Pinia 必须在 `app.use(pinia)` 之后才能使用。`main.js` 里顺序是先 `app.use(createPinia())` 再 `app.use(router)`，且守卫函数在**首次导航时**才执行（那时 app 已 mount），所以安全。
+如果守卫里要调用 store（例如鉴权、读取引导标记），Pinia 必须在 `app.use(pinia)` 之后才能使用。`main.js` 里顺序是先 `app.use(createPinia())` 再 `app.use(router)`，且守卫函数在**首次导航时**才执行（那时 app 已 mount），所以安全。当前守卫只操作 `document.title`、不依赖 store，但这个注册顺序在需要时依然重要。
 
 ### 6.3 守卫的其他类型（了解）
 
@@ -240,7 +243,7 @@ export function registerGuards(router) {
 - 路由独享 `beforeEnter`：写在某条路由配置里，只对该路由生效；
 - 组件内守卫 `onBeforeRouteLeave` / `onBeforeRouteUpdate`：在组件里拦截离开/参数更新（如表单未保存提示）。
 
-本项目用全局守卫统一处理标题与引导，是最常见的做法。
+本项目用全局守卫统一处理标题；鉴权、引导这类「访问控制」也适合放在全局守卫里（见 6.1 的演进说明）。
 
 ---
 

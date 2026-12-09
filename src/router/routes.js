@@ -66,13 +66,6 @@ export const routes = [
     ]
   },
   {
-    path: '/onboarding',
-    name: 'Onboarding',
-    component: () => import('@/views/OnboardingView.vue'),
-    // blank: true 表示使用全屏布局（不套 AppLayout 的侧边栏与顶栏）
-    meta: { title: '欢迎使用', keepAlive: false, blank: true }
-  },
-  {
     // 兜底路由：所有未匹配路径都进 404
     path: '/:pathMatch(.*)*',
     name: 'NotFound',

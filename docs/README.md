@@ -31,7 +31,7 @@ npm run lint         # 检查并自动修复
 npm run format       # Prettier 格式化
 ```
 
-首次打开会进入三步引导页（路由守卫拦截），点完「开始使用」进入今日页。
+首次打开直接进入今日专注页（已按反馈移除首次引导步骤）。
 想快速看统计图表 / 千条虚拟列表，去 **设置 → 数据管理** 点「生成演示记录」「生成压测任务」。
 
 > 所有数据都在浏览器 `localStorage`，键名统一前缀 `focusdesk:`，可在
@@ -39,7 +39,7 @@ npm run format       # Prettier 格式化
 
 ---
 
-## 1. 教程地图（按五轮迭代组织）
+## 1. 教程地图（按迭代轮次组织）
 
 | 文档 | 对应设计轮次 | 核心 Vue 能力 | 项目里的真实落点 |
 |---|---|---|---|
@@ -53,18 +53,19 @@ npm run format       # Prettier 格式化
 | [08 性能优化实战](./08-性能优化实战.md) | R5 | 虚拟列表、`shallowRef`、`v-memo`、路由/依赖分包、ECharts 按需、Lighthouse | `useVirtualList`、`vite.config.js`、`StatsView` |
 | [09 浏览器基础与工程实践](./09-浏览器基础与工程实践.md) | 贯穿 | 存储方案、事件模型/拖拽、定时器与后台节流、时区、Blob 导入导出、CSS 变量/暗色防闪烁、Web Audio、ESLint | `utils/`、`DataSettings`、`index.html` |
 | [10 TypeScript 迁移指南](./10-TypeScript迁移指南.md) | R4 | 为什么迁、`tsconfig`/`vue-tsc`、`<script setup lang="ts">` 类型写法、逐文件迁移、常见报错 | `src/types/models.d.ts` |
+| [11 响应式布局与配色系统](./11-响应式布局与配色系统.md) | R6 | 流式布局、`clamp`/Flex/Grid、`sticky`、`100dvh`、`aspect-ratio`、CSS 变量多主题、暗色双属性覆盖、FOUC 与 key 迁移 | `variables.css`、`TodayView`、`AppSidebar`、`AppearanceSettings` |
 
-> 根目录的 [README.md](../README.md) 有**五轮学习记录**（每轮新增能力 / 踩过的坑 / 如何解决），
+> 根目录的 [README.md](../README.md) 有**六轮学习记录**（每轮新增能力 / 踩过的坑 / 如何解决），
 > 那份记录可以直接作为面试讲稿。
 
 ---
 
 ## 2. 推荐学习顺序
 
-1. **先跑起来并点一遍**：引导 → 番茄钟开始/暂停/刷新 → 建任务 → 看统计 → 造 1000 条看虚拟列表 → 切暗色。
+1. **先跑起来并点一遍**：番茄钟开始/暂停/刷新 → 建任务 → 看统计 → 造 1000 条看虚拟列表 → 切暗色与 5 套强调色 → 用 DevTools 设备工具栏看手机布局。
 2. **按 01 → 02 → 03 → 04 读**：这是 Vue 3 组合式 API 的主干，对应第 1、2 轮。
 3. **读 05 → 06 → 07**：路由、组件高级能力、指令与动画，对应第 3、4 轮。
-4. **读 08 → 09**：性能与浏览器基础，对应第 5 轮，也是后端转前端最容易被问的部分。
+4. **读 08 → 09 → 11**：性能与浏览器基础（第 5 轮），以及响应式布局与配色系统（第 6 轮 UI/UX 重构）；后者是后端转前端最容易被问的 CSS / 设计系统实战。
 5. **最后做 10 的迁移练习**：本项目交付的是**功能完整的 JavaScript 版**（理由见下），
    第 4 轮的 TS 迁移以「对照教程亲手迁一遍」的方式完成，教程里给了全部类型代码。
 
@@ -79,7 +80,7 @@ npm run format       # Prettier 格式化
 
 因此本仓库：
 
-- 可直接 `npm run dev` 运行的是**完整的 JavaScript 版**，五轮功能（含虚拟列表、指令、动画、图表）全部落地并通过构建与浏览器冒烟验证；
+- 可直接 `npm run dev` 运行的是**完整的 JavaScript 版**，六轮迭代功能（含虚拟列表、指令、动画、图表、响应式布局与多主题配色）全部落地并通过构建与浏览器冒烟验证；
 - 第 4 轮的 TS 迁移没有替你「一键完成」，而是在 [10-TypeScript迁移指南](./10-TypeScript迁移指南.md) 中给出：
   - 完整的 `tsconfig.json` / `vue-tsc` 配置；
   - `src/types/models.d.ts` 全部数据模型类型；
@@ -134,6 +135,8 @@ npm run format       # Prettier 格式化
 - [ ] 能写出一个自定义指令，并说明 `mounted` / `updated` / `unmounted` 分别何时触发
 - [ ] 能讲清虚拟列表的原理，以及 `shallowRef` / `v-memo` 各自优化了什么
 - [ ] 能说出 `localStorage` / `sessionStorage` / `IndexedDB` 的选型差异
+- [ ] 能解释两列等高 + 内容居中为何会产生卡片内部空白，以及「定高 + sticky + 右列 stretch」的取舍（第 11 篇）
+- [ ] 能说清 CSS 变量多主题、暗色双属性覆盖、首屏防闪烁与旧 key 迁移（第 11 篇）
 - [ ] 能独立完成第 10 篇的 TS 迁移并让 `vue-tsc` 零报错
 
 全部能讲清，这个项目就算真正吃透了。

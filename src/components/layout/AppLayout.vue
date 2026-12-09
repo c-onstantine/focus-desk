@@ -40,34 +40,40 @@ import AppSidebar from './AppSidebar.vue'
   display: grid;
   grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .shell__main {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  min-height: 0;
 }
 
 .shell__header {
   position: sticky;
   top: 0;
   z-index: 50;
-  height: var(--header-height);
+  min-height: var(--header-height);
   display: flex;
   align-items: center;
-  padding: 0 var(--space-6);
+  padding: 0 clamp(16px, 3vw, 40px);
   background: color-mix(in srgb, var(--bg) 82%, transparent);
   backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
 }
 
 .shell__content {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .shell__footer {
-  padding: var(--space-4) var(--space-6);
+  padding: var(--space-4) clamp(16px, 3vw, 40px);
   border-top: 1px solid var(--border);
   color: var(--text-muted);
   font-size: var(--font-xs);

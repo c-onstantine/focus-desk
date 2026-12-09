@@ -67,7 +67,7 @@ const cachedNames = computed(() =>
 .settings-layout {
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
-  gap: var(--space-5);
+  gap: clamp(16px, 2vw, 24px);
   align-items: start;
 }
 
@@ -119,7 +119,7 @@ const cachedNames = computed(() =>
   min-width: 0;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 860px) {
   .settings-layout {
     grid-template-columns: 1fr;
   }

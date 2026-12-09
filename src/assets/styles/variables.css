@@ -2,37 +2,44 @@
  * variables.css —— 设计令牌（Design Tokens）
  * 所有颜色 / 间距 / 圆角 / 阴影都走 CSS 变量，
  * 暗色主题只需覆盖 [data-theme='dark'] 下的变量，组件零改动。
+ *
+ * 强调色共 5 套（亮 / 暗双版本）：
+ *   indigo 靛蓝（默认，专业克制） / pine 松绿（沉稳专注）
+ *   terracotta 赤陶（温暖活力） / raspberry 莓红（优雅鲜明）
+ *   mono 墨黑（极简高级）
+ * 切换：<html data-accent="indigo" data-theme="light|dark">
  * ============================================================ */
 
 :root {
-  /* ---------- 品牌色（可被 data-accent 覆盖） ---------- */
-  --accent: #6c5ce7;
-  --accent-strong: #5849c2;
-  --accent-soft: rgba(108, 92, 231, 0.12);
+  /* ---------- 品牌色（默认：靛蓝，可被 data-accent 覆盖） ---------- */
+  --accent: #4f46e5;
+  --accent-strong: #4338ca;
+  --accent-soft: rgba(79, 70, 229, 0.12);
   --accent-contrast: #ffffff;
 
-  /* ---------- 语义色 ---------- */
-  --success: #1f9d6b;
-  --success-soft: rgba(31, 157, 107, 0.12);
-  --warning: #d98a1f;
-  --warning-soft: rgba(217, 138, 31, 0.14);
-  --danger: #e05260;
-  --danger-soft: rgba(224, 82, 96, 0.12);
-  --info: #3b82f6;
+  /* ---------- 语义色（亮色） ---------- */
+  --success: #16a34a;
+  --success-soft: rgba(22, 163, 74, 0.12);
+  --warning: #d97706;
+  --warning-soft: rgba(217, 119, 6, 0.14);
+  --danger: #e5484d;
+  --danger-soft: rgba(229, 72, 77, 0.12);
+  --info: #2f7cf6;
+  --info-soft: rgba(47, 124, 246, 0.12);
 
-  /* ---------- 中性色（亮色主题） ---------- */
-  --bg: #f6f7fb;
+  /* ---------- 中性色（亮色主题：干净的浅冷灰，卡片纯白） ---------- */
+  --bg: #f5f7fa;
   --bg-elevated: #ffffff;
-  --bg-subtle: #f0f1f7;
-  --border: #e6e8f0;
-  --border-strong: #d4d7e4;
-  --text: #1f2433;
-  --text-secondary: #5b6275;
-  --text-muted: #9097aa;
-  --shadow-sm: 0 1px 2px rgba(31, 36, 51, 0.06);
-  --shadow-md: 0 6px 20px rgba(31, 36, 51, 0.08);
-  --shadow-lg: 0 18px 48px rgba(31, 36, 51, 0.16);
-  --overlay: rgba(24, 27, 40, 0.45);
+  --bg-subtle: #eef1f6;
+  --border: #e4e8f0;
+  --border-strong: #ccd3e0;
+  --text: #171a22;
+  --text-secondary: #525a6b;
+  --text-muted: #8a92a6;
+  --shadow-sm: 0 1px 2px rgba(16, 20, 34, 0.05), 0 1px 3px rgba(16, 20, 34, 0.04);
+  --shadow-md: 0 4px 16px -2px rgba(16, 20, 34, 0.08), 0 2px 6px -2px rgba(16, 20, 34, 0.05);
+  --shadow-lg: 0 24px 56px -16px rgba(16, 20, 34, 0.2);
+  --overlay: rgba(15, 18, 28, 0.48);
 
   /* ---------- 间距尺度（4px 基准） ---------- */
   --space-1: 4px;
@@ -47,9 +54,10 @@
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 18px;
+  --radius-xl: 24px;
   --radius-pill: 999px;
 
-  /* ---------- 字号 ---------- */
+  /* ---------- 字号（配合 clamp 做流式缩放） ---------- */
   --font-xs: 12px;
   --font-sm: 13px;
   --font-base: 15px;
@@ -59,9 +67,10 @@
   --font-2xl: 34px;
 
   /* ---------- 布局 ---------- */
-  --sidebar-width: 232px;
+  --sidebar-width: 240px;
   --header-height: 64px;
-  --content-max: 1080px;
+  /* 内容最大宽度：宽屏充分利用，超宽屏（2K/4K）仍保留可读的行宽 */
+  --content-max: 1480px;
 
   /* ---------- 动效 ---------- */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -75,45 +84,107 @@
   --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
 }
 
-/* ---------- 暗色主题 ---------- */
+/* ---------- 暗色主题：深灰蓝分层，卡片比背景亮一档，避免死黑 ---------- */
 [data-theme='dark'] {
-  --bg: #14161f;
-  --bg-elevated: #1d202c;
-  --bg-subtle: #252938;
-  --border: #2e3346;
-  --border-strong: #3d435c;
-  --text: #e8eaf2;
-  --text-secondary: #a6acc2;
-  --text-muted: #747b94;
+  --bg: #0f1116;
+  --bg-elevated: #171a22;
+  --bg-subtle: #1f242e;
+  --border: #282e3b;
+  --border-strong: #3a4252;
+  --text: #eceef4;
+  --text-secondary: #a6aec2;
+  --text-muted: #6f778c;
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.35);
-  --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.55);
-  --overlay: rgba(8, 10, 18, 0.65);
+  --shadow-md: 0 8px 24px -6px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 24px 60px -12px rgba(0, 0, 0, 0.65);
+  --overlay: rgba(4, 6, 12, 0.72);
+
+  /* 暗色下语义色提亮，保证在深底上的对比度 */
+  --success: #34d399;
+  --success-soft: rgba(52, 211, 153, 0.16);
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, 0.16);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.16);
+  --info: #60a5fa;
+  --info-soft: rgba(96, 165, 250, 0.16);
 }
 
-/* ---------- 强调色（外观设置里切换） ---------- */
-[data-accent='violet'] {
-  --accent: #6c5ce7;
-  --accent-strong: #5849c2;
-  --accent-soft: rgba(108, 92, 231, 0.14);
+/* ============================================================
+ * 强调色 · 亮色版本（[data-accent='x']）
+ * ============================================================ */
+
+/* 靛蓝 Indigo：专业、克制、现代 SaaS 感（默认） */
+[data-accent='indigo'] {
+  --accent: #4f46e5;
+  --accent-strong: #4338ca;
+  --accent-soft: rgba(79, 70, 229, 0.12);
+  --accent-contrast: #ffffff;
 }
-[data-accent='blue'] {
-  --accent: #2f7cf6;
-  --accent-strong: #1f63d6;
-  --accent-soft: rgba(47, 124, 246, 0.14);
+
+/* 松绿 Pine：沉稳、自然、适合长时间专注 */
+[data-accent='pine'] {
+  --accent: #0f766e;
+  --accent-strong: #115e59;
+  --accent-soft: rgba(15, 118, 110, 0.12);
+  --accent-contrast: #ffffff;
 }
-[data-accent='teal'] {
-  --accent: #0ea5a4;
-  --accent-strong: #0b8584;
-  --accent-soft: rgba(14, 165, 164, 0.14);
+
+/* 赤陶 Terracotta：温暖、有活力，呼应番茄钟 */
+[data-accent='terracotta'] {
+  --accent: #d9531e;
+  --accent-strong: #b8431a;
+  --accent-soft: rgba(217, 83, 30, 0.12);
+  --accent-contrast: #ffffff;
 }
-[data-accent='rose'] {
-  --accent: #e0527a;
-  --accent-strong: #c63d65;
-  --accent-soft: rgba(224, 82, 122, 0.14);
+
+/* 莓红 Raspberry：优雅、鲜明 */
+[data-accent='raspberry'] {
+  --accent: #e11d48;
+  --accent-strong: #be123c;
+  --accent-soft: rgba(225, 29, 72, 0.12);
+  --accent-contrast: #ffffff;
 }
-[data-accent='amber'] {
-  --accent: #e0912f;
-  --accent-strong: #c4771c;
-  --accent-soft: rgba(224, 145, 47, 0.16);
+
+/* 墨黑 Mono：极简、高级，靠留白与排版取胜 */
+[data-accent='mono'] {
+  --accent: #1c1c1e;
+  --accent-strong: #000000;
+  --accent-soft: rgba(28, 28, 30, 0.08);
+  --accent-contrast: #ffffff;
+}
+
+/* ============================================================
+ * 强调色 · 暗色版本（深底上主色提亮，按钮文字改用深色）
+ * 双属性选择器特异性更高，覆盖上方亮色定义
+ * ============================================================ */
+[data-theme='dark'][data-accent='indigo'] {
+  --accent: #818cf8;
+  --accent-strong: #a5b4fc;
+  --accent-soft: rgba(129, 140, 248, 0.16);
+  --accent-contrast: #141633;
+}
+[data-theme='dark'][data-accent='pine'] {
+  --accent: #2dd4bf;
+  --accent-strong: #5eead4;
+  --accent-soft: rgba(45, 212, 191, 0.16);
+  --accent-contrast: #042f2e;
+}
+[data-theme='dark'][data-accent='terracotta'] {
+  --accent: #fb8a5c;
+  --accent-strong: #fca985;
+  --accent-soft: rgba(251, 138, 92, 0.16);
+  --accent-contrast: #431407;
+}
+[data-theme='dark'][data-accent='raspberry'] {
+  --accent: #fb7185;
+  --accent-strong: #fda4af;
+  --accent-soft: rgba(251, 113, 133, 0.16);
+  --accent-contrast: #4c0519;
+}
+[data-theme='dark'][data-accent='mono'] {
+  --accent: #f5f5f7;
+  --accent-strong: #ffffff;
+  --accent-soft: rgba(245, 245, 247, 0.14);
+  --accent-contrast: #1c1c1e;
 }

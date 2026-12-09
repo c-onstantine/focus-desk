@@ -25,8 +25,8 @@ const dashOffset = computed(() => circumference.value * (1 - clampedProgress.val
 </script>
 
 <template>
-  <div class="ring" :style="{ width: `${size}px`, height: `${size}px` }">
-    <svg :width="size" :height="size" :viewBox="`0 0 ${size} ${size}`" aria-hidden="true">
+  <div class="ring">
+    <svg :viewBox="`0 0 ${size} ${size}`" aria-hidden="true">
       <circle
         class="ring__track"
         :cx="size / 2"
@@ -57,6 +57,17 @@ const dashOffset = computed(() => circumference.value * (1 - clampedProgress.val
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  /* 纯 CSS 自适应：宽度跟随卡片，最大不超过 300px，高度按 1:1 比例；
+     内部 SVG 用 viewBox 缩放，手机 / 缩放 / 平板都不会溢出 */
+  width: 100%;
+  max-width: 300px;
+  aspect-ratio: 1 / 1;
+}
+
+.ring > svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .ring__track {

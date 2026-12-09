@@ -80,6 +80,7 @@ const links = [
   position: sticky;
   top: 0;
   height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   padding: var(--space-5) var(--space-3);

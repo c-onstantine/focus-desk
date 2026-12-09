@@ -124,10 +124,7 @@ export const useSettingsStore = defineStore('settings', () => {
   function update(patch) {
     settings.value = { ...settings.value, ...patch }
   }
-  function completeOnboarding() {
-    settings.value.onboarded = true
-  }
-  return { settings, update, completeOnboarding }
+  return { settings, update }
 })
 ```
 
@@ -233,15 +230,26 @@ useCountdown(1000, () => timer.tick())
 
 ### 4.1 原理：不写两套样式，只切换 CSS 变量
 
-`src/assets/styles/variables.css` 在 `:root` 定义亮色变量，在 `[data-theme='dark']` 覆盖暗色变量，在 `[data-accent='blue']` 等覆盖强调色：
+`src/assets/styles/variables.css` 用「中性色 + 语义色 + 强调色」三层令牌组织：`:root` 定义亮色变量，`[data-theme='dark']` 覆盖暗色中性/语义变量，再用**双属性选择器** `[data-theme='dark'][data-accent='pine']` 覆盖每套强调色的暗色值：
 
 ```css
-:root { --accent: #6c5ce7; --bg: #f6f7fb; --text: #1f2433; /* ... */ }
-[data-theme='dark'] { --bg: #14161f; --text: #e8eaf2; /* ... */ }
-[data-accent='blue'] { --accent: #2f7cf6; --accent-strong: #1f63d6; }
+:root { --accent: #4f46e5; --bg: #f5f6fa; --text: #1c1f2b; /* ... */ }
+[data-theme='dark'] { --bg: #0f1116; --text: #e7e9f0; /* ... */ }
+
+/* 亮色：5 套强调色（默认 indigo） */
+[data-accent='indigo']     { --accent: #4f46e5; --accent-strong: #4338ca; --accent-contrast: #fff; }
+[data-accent='pine']       { --accent: #0f766e; --accent-strong: #115e59; --accent-contrast: #fff; }
+[data-accent='terracotta'] { --accent: #d9531e; --accent-strong: #b8431a; --accent-contrast: #fff; }
+[data-accent='raspberry']   { --accent: #e11d48; --accent-strong: #be123c; --accent-contrast: #fff; }
+[data-accent='mono']       { --accent: #1c1c1e; --accent-strong: #000;    --accent-contrast: #fff; }
+
+/* 暗色：主色提亮、按钮文字改用深色对比色，保证深底上的对比度 */
+[data-theme='dark'][data-accent='indigo'] { --accent: #818cf8; --accent-strong: #a5b4fc; --accent-contrast: #141633; }
+[data-theme='dark'][data-accent='pine']    { --accent: #2dd4bf; --accent-strong: #5eead4; --accent-contrast: #042f2e; }
+/* 其余三套同理 */
 ```
 
-组件样式全部使用变量（如 `background: var(--bg-elevated); color: var(--text)`）。切换 `<html>` 上的 `data-theme` / `data-accent` 属性，浏览器自动重新计算所有变量，**组件代码零改动**。
+组件样式全部使用变量（如 `background: var(--bg-elevated); color: var(--text)`）。切换 `<html>` 上的 `data-theme` / `data-accent` 属性，浏览器自动重新计算所有变量，**组件代码零改动**。五套配色的气质、适用场景与暗色双属性覆盖的原因，见 [11 响应式布局与配色系统](./11-响应式布局与配色系统.md)。
 
 ### 4.2 composable 逻辑
 
@@ -260,7 +268,7 @@ export function useTheme() {
   const apply = () => {
     const root = document.documentElement
     root.dataset.theme = resolvedTheme.value
-    root.dataset.accent = settingsStore.settings.accent || 'violet'
+    root.dataset.accent = settingsStore.settings.accent || 'indigo'
   }
 
   watch([resolvedTheme, () => settingsStore.settings.accent], apply, { immediate: true })
@@ -305,25 +313,33 @@ watch(() => themeApi?.resolvedTheme.value, () => { renderBar(); renderPie() })
 
 ### 4.4 首屏防闪烁（FOUC）
 
-Vue 挂载前，`index.html` 里有一段内联脚本，在首次绘制前就根据 localStorage 设置好 `data-theme`：
+Vue 挂载前，`index.html` 的 `<head>` 里有一段同步内联脚本，在首次绘制前就根据 localStorage 设置好 `data-theme` 和 `data-accent`，同时把旧版强调色 key 迁移到新 key：
 
 ```html
 <script>
   ;(function () {
+    // 旧版强调色 key → 新版配色（兼容老用户本地存档）
+    var ACCENT_MIGRATION = {
+      violet: 'indigo', blue: 'indigo',
+      teal: 'pine', rose: 'raspberry', amber: 'terracotta'
+    }
     try {
-      var raw = localStorage.getItem('focusdesk:settings')
-      var theme = raw ? JSON.parse(raw).theme : 'system'
+      var data = JSON.parse(localStorage.getItem('focusdesk:settings') || '{}')
+      var theme = data.theme || 'system'
       var dark = theme === 'dark' ||
         (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
       document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+      var accent = ACCENT_MIGRATION[data.accent] || data.accent || 'indigo'
+      document.documentElement.dataset.accent = accent
     } catch (e) {
       document.documentElement.dataset.theme = 'light'
+      document.documentElement.dataset.accent = 'indigo'
     }
   })()
 </script>
 ```
 
-如果没有这段，暗色用户刷新时会先看到一帧亮色再跳暗（Flash Of Unstyled Content）。内联脚本放在 `<head>`、同步执行，能在渲染前生效。
+如果没有这段，暗色用户或换过强调色的用户刷新时会先看到一帧默认样式再跳变（Flash Of Unstyled Content）。内联脚本放在 `<head>`、同步执行，能在首次绘制前生效；`settings.js` 的 store 里也有一份同样的迁移映射，保证 Vue 挂载后内存状态与首屏一致。
 
 ---
 

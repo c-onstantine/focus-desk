@@ -22,13 +22,16 @@ import {
 } from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
 import { useStatsStore } from '@/stores/stats'
+import { useSettingsStore } from '@/stores/settings'
 import { THEME_INJECTION_KEY } from '@/composables/useTheme'
 import { shortLabel, formatDuration } from '@/utils/date'
 import BaseEmpty from '@/components/base/BaseEmpty.vue'
+import BaseButton from '@/components/base/BaseButton.vue'
 
 echarts.use([BarChart, PieChart, GridComponent, TooltipComponent, LegendComponent, CanvasRenderer])
 
 const statsStore = useStatsStore()
+const settingsStore = useSettingsStore()
 const themeApi = inject(THEME_INJECTION_KEY)
 
 const barRef = ref(null)
@@ -97,8 +100,8 @@ function renderBar() {
         itemStyle: {
           borderRadius: [8, 8, 0, 0],
           color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: cssVar('--accent') || '#6c5ce7' },
-            { offset: 1, color: cssVar('--accent-strong') || '#5849c2' }
+            { offset: 0, color: cssVar('--accent') || '#4f46e5' },
+            { offset: 1, color: cssVar('--accent-strong') || '#4338ca' }
           ])
         }
       }
@@ -159,9 +162,9 @@ watch(
   () => renderPie(),
   { deep: true }
 )
-// 主题切换后重绘，让坐标轴 / 标签颜色跟随
+// 亮/暗主题或强调色切换后重绘，让坐标轴 / 标签 / 柱状渐变跟随新变量
 watch(
-  () => themeApi?.resolvedTheme.value,
+  [() => themeApi?.resolvedTheme.value, () => settingsStore.settings.accent],
   () => {
     renderBar()
     renderPie()
@@ -225,19 +228,20 @@ onUnmounted(() => {
 .stat-cards {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-4);
+  gap: clamp(8px, 1.4vw, 16px);
   margin-bottom: var(--space-4);
 }
 
 .stat-card {
   text-align: center;
-  padding: var(--space-5) var(--space-3);
+  padding: clamp(12px, 1.8vw, 22px) var(--space-3);
 }
 
 .stat-card__value {
-  font-size: var(--font-lg);
+  font-size: clamp(18px, 2.2vw, 22px);
   font-weight: 800;
   color: var(--accent);
+  font-variant-numeric: tabular-nums;
 }
 
 .stat-card__label {
@@ -262,15 +266,15 @@ onUnmounted(() => {
 }
 
 .chart--bar {
-  height: 320px;
+  height: clamp(260px, 36vh, 340px);
 }
 
 .chart--pie {
-  height: 320px;
+  height: clamp(260px, 36vh, 340px);
 }
 
 .chart-empty {
-  height: 320px;
+  height: clamp(260px, 36vh, 340px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -278,7 +282,7 @@ onUnmounted(() => {
   font-size: var(--font-sm);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
   .stat-cards {
     grid-template-columns: repeat(2, 1fr);
   }

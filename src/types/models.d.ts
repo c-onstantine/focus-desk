@@ -58,13 +58,11 @@ export interface Session {
 /** 主题模式 */
 export type ThemeMode = 'light' | 'dark' | 'system'
 
-/** 强调色 */
-export type AccentColor = 'violet' | 'blue' | 'teal' | 'rose' | 'amber'
+/** 强调色（5 套，亮/暗双版本见 variables.css） */
+export type AccentColor = 'indigo' | 'pine' | 'terracotta' | 'raspberry' | 'mono'
 
 /** 全局设置（对应 focusdesk:settings） */
 export interface Settings {
-  /** 是否完成首次引导 */
-  onboarded: boolean
   theme: ThemeMode
   accent: AccentColor
   /** 专注时长（秒） */

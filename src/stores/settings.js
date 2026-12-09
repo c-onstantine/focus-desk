@@ -7,13 +7,13 @@ import { usePersist } from '@/composables/usePersist'
  * 设计要点：
  * - 整个 settings 对象作为一个 state 用 usePersist 全量持久化到
  *   `focusdesk:settings`，读取时与默认值浅合并，旧版本数据缺字段也不会崩；
- * - 主题 / 时长 / 自动开始等配置都在这里，timer store 通过跨 store 读取。
+ * - 主题 / 时长 / 自动开始等配置都在这里，timer store 通过跨 store 读取；
+ * - 旧版强调色 key 会在初始化时平滑迁移到新版配色（见 ACCENT_MIGRATION）。
  */
 
 export const DEFAULT_SETTINGS = {
-  onboarded: false, // 是否完成首次引导（路由守卫据此拦截）
   theme: 'system', // light | dark | system
-  accent: 'violet', // 强调色：violet | blue | teal | rose | amber
+  accent: 'indigo', // indigo | pine | terracotta | raspberry | mono
   workDuration: 25 * 60, // 专注时长（秒）
   shortBreak: 5 * 60, // 短休息（秒）
   longBreak: 15 * 60, // 长休息（秒）
@@ -22,9 +22,23 @@ export const DEFAULT_SETTINGS = {
   soundEnabled: true // 完成提示音
 }
 
+// 旧版强调色 → 新版 5 套配色的平滑迁移映射
+const ACCENT_MIGRATION = {
+  violet: 'indigo',
+  blue: 'indigo',
+  teal: 'pine',
+  rose: 'raspberry',
+  amber: 'terracotta'
+}
+
 export const useSettingsStore = defineStore('settings', () => {
   // merge: true —— 本地旧数据缺少新增字段时用默认值补齐
   const settings = usePersist('focusdesk:settings', DEFAULT_SETTINGS, { merge: true })
+
+  // 迁移旧强调色（幂等：新 key 不在映射表中，不会重复处理；赋值会触发持久化）
+  if (ACCENT_MIGRATION[settings.value.accent]) {
+    settings.value.accent = ACCENT_MIGRATION[settings.value.accent]
+  }
 
   /** 局部更新：Object.assign 触发深度 watch 自动落盘 */
   function update(patch) {
@@ -35,14 +49,9 @@ export const useSettingsStore = defineStore('settings', () => {
     settings.value = { ...DEFAULT_SETTINGS }
   }
 
-  function completeOnboarding() {
-    settings.value.onboarded = true
-  }
-
   return {
     settings,
     update,
-    reset,
-    completeOnboarding
+    reset
   }
 })

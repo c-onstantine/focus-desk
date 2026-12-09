@@ -101,9 +101,10 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-5);
+  padding: clamp(12px, 3vw, 24px);
   background: var(--overlay);
   backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 }
 
 .modal__panel {
@@ -113,6 +114,7 @@ onUnmounted(() => {
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
   max-height: calc(100vh - 48px);
+  max-height: calc(100dvh - 32px);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -158,5 +160,20 @@ onUnmounted(() => {
   gap: var(--space-3);
   padding: var(--space-4) var(--space-5) var(--space-5);
   border-top: 1px solid var(--border);
+}
+
+@media (max-width: 480px) {
+  .modal__header {
+    padding: var(--space-4) var(--space-4) var(--space-2);
+  }
+  .modal__body {
+    padding: var(--space-2) var(--space-4) var(--space-4);
+  }
+  .modal__footer {
+    padding: var(--space-3) var(--space-4) var(--space-4);
+  }
+  .modal__footer .btn {
+    flex: 1;
+  }
 }
 </style>

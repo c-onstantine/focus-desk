@@ -28,7 +28,7 @@ export function useTheme() {
   const apply = () => {
     const root = document.documentElement
     root.dataset.theme = resolvedTheme.value
-    root.dataset.accent = settingsStore.settings.accent || 'violet'
+    root.dataset.accent = settingsStore.settings.accent || 'indigo'
   }
 
   // 主题或强调色变化时同步到根节点

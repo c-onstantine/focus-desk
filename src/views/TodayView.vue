@@ -8,10 +8,15 @@
  * - 组件通信：TimerRing / TimerControls 纯展示，事件由本页转发给 store；
  * - 跨 store 读取：timer 读 settings，stats 读 sessions，tasks 提供任务列表；
  * - keep-alive 缓存：切走再回来，计时器继续、onActivated 立即校准。
+ *
+ * 布局：桌面端左列计时器按内容紧凑高度、顶部对齐并 sticky 吸附，
+ *      右列待办 stretch 撑满；既消除宽屏留白，也避免右侧任务较多时
+ *      左卡被等高拉伸、内容居中而在卡片顶部留出大片空白。
+ *      平板 / 手机端自动降为单列、取消 sticky、内容自然流动；环形进度纯 CSS 自适应。
  */
 defineOptions({ name: 'Today' })
 
-import { computed, ref, watch, onMounted, onUnmounted } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTimerStore } from '@/stores/timer'
 import { useTaskStore } from '@/stores/tasks'
@@ -41,17 +46,6 @@ watch(
     }
   }
 )
-
-// 环形尺寸随视口自适应，避免小屏溢出
-const ringSize = ref(280)
-function updateRingSize() {
-  ringSize.value = Math.max(210, Math.min(280, window.innerWidth - 56))
-}
-onMounted(() => {
-  updateRingSize()
-  window.addEventListener('resize', updateRingSize)
-})
-onUnmounted(() => window.removeEventListener('resize', updateRingSize))
 
 const todayTasks = computed(() => tasksStore.todayItems)
 
@@ -110,7 +104,7 @@ function goDetail(id) {
           <span class="text-sm text-muted">{{ phaseHint }}</span>
         </div>
 
-        <TimerRing :progress="timer.progress" :size="ringSize" :stroke="14">
+        <TimerRing :progress="timer.progress" :stroke="14">
           <div class="timer-time mono">{{ timer.formattedTime }}</div>
           <div v-if="timer.activeTask" class="timer-task">
             <span class="timer-task__label">当前任务</span>
@@ -203,19 +197,29 @@ function goDetail(id) {
 </template>
 
 <style scoped>
+/* 桌面端两列（flex 实现 1.05:1 比例）：
+   容器顶部对齐，左卡不拉伸、按内容定高并 sticky 吸附；右卡 stretch 撑满。
+   这样右侧待办很多、整页被撑高时，左卡不会被等高拉伸而在内部留出空白。 */
 .today-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  gap: var(--space-5);
-  align-items: start;
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(16px, 2vw, 24px);
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .timer-card {
+  flex: 1.05 1 0;
+  align-self: flex-start;
+  position: sticky;
+  top: calc(var(--header-height) + 16px);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-5);
-  padding: var(--space-6) var(--space-5);
+  justify-content: flex-start;
+  gap: clamp(16px, 2.6vh, 30px);
+  padding: clamp(20px, 3vw, 40px) clamp(16px, 2.4vw, 36px);
+  min-width: 0;
 }
 
 .timer-card__head {
@@ -237,6 +241,7 @@ function goDetail(id) {
   font-weight: 700;
   background: var(--bg-subtle);
   color: var(--text-secondary);
+  white-space: nowrap;
 }
 
 .phase-pill__dot {
@@ -272,11 +277,12 @@ function goDetail(id) {
 }
 
 .timer-time {
-  font-size: 52px;
+  font-size: clamp(42px, 6vw, 58px);
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1;
   color: var(--text);
+  font-variant-numeric: tabular-nums;
 }
 
 .timer-task {
@@ -339,34 +345,50 @@ function goDetail(id) {
 }
 
 .today-side {
+  flex: 1 1 0;
+  align-self: stretch;
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: clamp(12px, 1.6vw, 16px);
   min-width: 0;
+  min-height: 0;
 }
 
 .stat-cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-3);
+  gap: clamp(8px, 1.2vw, 12px);
+  flex-shrink: 0;
 }
 
 .stat-card {
-  padding: var(--space-4);
+  padding: clamp(12px, 1.6vw, 18px) clamp(8px, 1vw, 16px);
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .stat-card__value {
-  font-size: var(--font-2xl);
+  font-size: clamp(22px, 2.6vw, 34px);
   font-weight: 800;
   color: var(--accent);
   line-height: 1.1;
+  font-variant-numeric: tabular-nums;
 }
 
 .stat-card__label {
   margin-top: 4px;
   font-size: var(--font-xs);
   color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.today-tasks {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
 .today-tasks__head {
@@ -374,12 +396,14 @@ function goDetail(id) {
   align-items: center;
   justify-content: space-between;
   margin-bottom: var(--space-4);
+  flex-shrink: 0;
 }
 
 .link-more {
   font-size: var(--font-sm);
   font-weight: 600;
   color: var(--accent);
+  white-space: nowrap;
 }
 .link-more:hover {
   text-decoration: underline;
@@ -389,20 +413,58 @@ function goDetail(id) {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  flex: 1 1 auto;
 }
 
-@media (max-width: 900px) {
+/* 空状态在待办卡片剩余空间内垂直居中 */
+.today-tasks :deep(.empty) {
+  flex: 1 1 auto;
+  justify-content: center;
+  padding: var(--space-5) var(--space-4);
+}
+
+/* 窄屏 / 小窗口（≤1024，覆盖平板横屏与未最大化的桌面窗口）：两列降为单列，
+   卡片全宽、高度回归内容，取消 sticky（避免固定计时器占用首屏）。
+   侧边栏在 ≤900 才变为底部 Tab，两个断点解耦、各自取最优布局。 */
+@media (max-width: 1024px) {
   .today-grid {
-    grid-template-columns: 1fr;
+    flex-direction: column;
+    align-items: stretch;
+    flex: 0 0 auto;
+  }
+  .timer-card {
+    flex: 0 0 auto;
+    align-self: stretch;
+    position: static;
+    top: auto;
+    justify-content: flex-start;
+  }
+  .today-side {
+    flex: 0 0 auto;
+    align-self: stretch;
+  }
+  .today-tasks {
+    flex: 0 0 auto;
   }
 }
 
-@media (max-width: 480px) {
-  .stat-cards {
-    grid-template-columns: repeat(3, 1fr);
+/* 两列布局下、主区偏窄的小笔记本（1025–1100）：压缩统计卡标签，避免拥挤 */
+@media (max-width: 1100px) and (min-width: 1025px) {
+  .stat-card__label {
+    font-size: 11px;
+    white-space: normal;
+    line-height: 1.3;
   }
-  .timer-time {
-    font-size: 44px;
+}
+
+@media (max-width: 560px) {
+  .stat-card__label {
+    font-size: 11px;
+    white-space: normal;
+    line-height: 1.3;
+  }
+  .timer-select__control {
+    height: 44px;
   }
 }
 </style>

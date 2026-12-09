@@ -1,7 +1,7 @@
 <script setup>
 /**
  * AppearanceSettings —— 外观设置
- * 主题（亮 / 暗 / 跟随系统）与强调色。
+ * 主题（亮 / 暗 / 跟随系统）与强调色（5 套精心调配的方案）。
  * 选择后写入 settings store，App.vue 中的 useTheme 会监听并同步到
  * <html data-theme data-accent>，CSS 变量随之切换，整站即时换肤。
  */
@@ -33,12 +33,13 @@ const themes = [
   }
 ]
 
+// 5 套强调色：color 为亮色主色（用于色卡圆点），实际亮/暗变量见 variables.css
 const accents = [
-  { value: 'violet', label: '紫罗兰', color: '#6c5ce7' },
-  { value: 'blue', label: '静谧蓝', color: '#2f7cf6' },
-  { value: 'teal', label: '青松绿', color: '#0ea5a4' },
-  { value: 'rose', label: '玫瑰粉', color: '#e0527a' },
-  { value: 'amber', label: '琥珀橙', color: '#e0912f' }
+  { value: 'indigo', label: '靛蓝', desc: '专业克制 · 现代科技感', color: '#4f46e5' },
+  { value: 'pine', label: '松绿', desc: '沉稳自然 · 护眼专注', color: '#0f766e' },
+  { value: 'terracotta', label: '赤陶', desc: '温暖活力 · 呼应番茄', color: '#d9531e' },
+  { value: 'raspberry', label: '莓红', desc: '优雅鲜明 · 富有质感', color: '#e11d48' },
+  { value: 'mono', label: '墨黑', desc: '极简高级 · 黑白灰', color: '#1c1c1e' }
 ]
 </script>
 
@@ -76,24 +77,36 @@ const accents = [
     </div>
 
     <h2 class="appearance__title appearance__title--gap">强调色</h2>
-    <div class="accent-row">
+    <div class="accent-grid">
       <button
         v-for="accent in accents"
         :key="accent.value"
         type="button"
-        class="accent-swatch"
-        :class="{ 'accent-swatch--active': settings.accent === accent.value }"
-        :style="{ '--swatch': accent.color }"
-        :aria-label="accent.label"
-        :title="accent.label"
+        class="accent-card"
+        :class="{ 'accent-card--active': settings.accent === accent.value }"
         @click="settingsStore.update({ accent: accent.value })"
       >
-        <svg v-if="settings.accent === accent.value" width="14" height="14" viewBox="0 0 16 16" fill="none">
-          <path d="M3 8.5l3.2 3.2L13 4.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
+        <span class="accent-card__swatch" :style="{ background: accent.color }">
+          <svg
+            v-if="settings.accent === accent.value"
+            width="15"
+            height="15"
+            viewBox="0 0 16 16"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path d="M3 8.5l3.2 3.2L13 4.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="accent-card__name">{{ accent.label }}</span>
+        <span class="accent-card__desc">{{ accent.desc }}</span>
       </button>
     </div>
-    <p class="accent-hint">当前：{{ accents.find((a) => a.value === settings.accent)?.label }}</p>
+    <p class="accent-hint">
+      当前：{{ accents.find((a) => a.value === settings.accent)?.label }}
+      <span class="accent-hint__sep">·</span>
+      {{ accents.find((a) => a.value === settings.accent)?.desc }}
+    </p>
 
     <div class="preview-box">
       <div class="preview-box__title">实时预览</div>
@@ -174,42 +187,74 @@ const accents = [
   height: 20px;
   border-radius: 50%;
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-contrast);
 }
 
-.accent-row {
-  display: flex;
+/* 强调色色卡：自适应网格，窄屏自动换列 */
+.accent-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: var(--space-3);
-  flex-wrap: wrap;
 }
 
-.accent-swatch {
-  width: 40px;
-  height: 40px;
+.accent-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  text-align: left;
+  padding: var(--space-4);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+  transition:
+    border-color var(--duration-fast),
+    background-color var(--duration-fast),
+    transform var(--duration-fast);
+}
+.accent-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+}
+.accent-card--active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.accent-card__swatch {
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
-  background: var(--swatch);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 3px solid transparent;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  transition:
-    transform var(--duration-fast),
-    border-color var(--duration-fast);
+  color: #fff;
+  margin-bottom: 2px;
+  box-shadow: 0 4px 12px rgba(16, 20, 34, 0.22);
 }
-.accent-swatch:hover {
-  transform: scale(1.1);
+
+.accent-card__name {
+  font-size: var(--font-sm);
+  font-weight: 700;
+  color: var(--text);
 }
-.accent-swatch--active {
-  border-color: var(--bg-elevated);
-  outline: 2px solid var(--swatch);
-  outline-offset: 2px;
+.accent-card--active .accent-card__name {
+  color: var(--accent);
+}
+.accent-card__desc {
+  font-size: var(--font-xs);
+  line-height: 1.45;
+  color: var(--text-muted);
 }
 
 .accent-hint {
   margin-top: var(--space-3);
   font-size: var(--font-xs);
   color: var(--text-muted);
+}
+.accent-hint__sep {
+  margin: 0 6px;
+  opacity: 0.6;
 }
 
 .preview-box {
@@ -256,6 +301,9 @@ const accents = [
 @media (max-width: 560px) {
   .theme-grid {
     grid-template-columns: 1fr;
+  }
+  .accent-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 </style>

@@ -180,9 +180,8 @@ export interface Session {
 
 // 设置
 export type ThemeMode = 'light' | 'dark' | 'system'
-export type AccentColor = 'violet' | 'blue' | 'teal' | 'rose' | 'amber'
+export type AccentColor = 'indigo' | 'pine' | 'terracotta' | 'raspberry' | 'mono'
 export interface Settings {
-  onboarded: boolean
   theme: ThemeMode
   accent: AccentColor
   workDuration: number

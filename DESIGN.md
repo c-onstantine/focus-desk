@@ -3,6 +3,16 @@
 > 详细设计文档 v1.0 · 2026-12-09
 > 状态：设计定稿，待进入第一轮开发
 
+> **📌 2026-12-09 第 6 轮迭代变更说明（最新实现以代码与 README 第 5 节「第 6 轮」为准）**
+>
+> 本文档正文记录的是最初五轮的设计基线，其中以下内容已按真实使用反馈调整，**最新实现以源码、[README.md](./README.md) 第 5 节第 6 轮记录与 [docs/11](./docs/11-响应式布局与配色系统.md) 为准**：
+>
+> 1. **移除首次引导（Onboarding）**：不再有 `/onboarding` 路由、守卫拦截、`settings.onboarded` 字段与 `completeOnboarding()`，`OnboardingView.vue` 已物理删除；首次打开直接进入今日专注页。
+> 2. **响应式布局重构**：内容最大宽度由 1080px 放宽到 1480px，改用 `clamp()` 流式尺寸、Flex/Grid 撑满链、今日页左卡 `sticky` + 右列 `stretch`、`100dvh`、SVG `viewBox` 自适应环；侧栏 ≤900px 变底部 Tab、今日页 ≤1024px 变单列。
+> 3. **配色系统重做**：强调色由单一紫色改为 5 套（`indigo / pine / terracotta / raspberry / mono`），每套亮 / 暗双版本（暗色双属性覆盖），旧 key（`violet / blue / teal / rose / amber`）自动迁移；详见 docs/11。
+>
+> 正文保留这些原始设计描述，是为了保留需求演进的历史脉络。
+
 ---
 
 ## 1. 项目定位

@@ -37,9 +37,8 @@ import { defineStore } from 'pinia'
 import { usePersist } from '@/composables/usePersist'
 
 export const DEFAULT_SETTINGS = {
-  onboarded: false,
   theme: 'system',
-  accent: 'violet',
+  accent: 'indigo', // indigo | pine | terracotta | raspberry | mono
   workDuration: 25 * 60,
   // ...
 }
@@ -55,12 +54,9 @@ export const useSettingsStore = defineStore('settings', () => {
   function reset() {
     settings.value = { ...DEFAULT_SETTINGS }
   }
-  function completeOnboarding() {
-    settings.value.onboarded = true
-  }
 
   // ③ return：暴露给组件
-  return { settings, update, reset, completeOnboarding }
+  return { settings, update, reset }
 })
 ```
 
@@ -102,8 +98,8 @@ stats ──按 taskId 聚合──▶ tasks（详情页/标签分布）
 
 ### 3.1 `useSettingsStore`：全局偏好（最底层，不依赖别人）
 
-- state：`settings`（主题、强调色、三种时长、长休息间隔、自动开始、提示音、引导完成标记）；
-- actions：`update(patch)` 局部更新、`reset()` 恢复默认、`completeOnboarding()`；
+- state：`settings`（主题、强调色、三种时长、长休息间隔、自动开始、提示音）；
+- actions：`update(patch)` 局部更新、`reset()` 恢复默认；
 - 持久化：`focusdesk:settings`，`merge: true` 补齐新字段。
 
 它是被依赖最多的 store：`timer` 读时长，`useTheme` 读主题，`GeneralSettings/AppearanceSettings` 写它。

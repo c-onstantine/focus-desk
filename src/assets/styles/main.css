@@ -19,6 +19,13 @@ body {
 
 #app {
   min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* 防止任何子元素意外造成整页横向滚动（响应式布局的兜底） */
+html,
+body {
+  overflow-x: clip;
 }
 
 h1,
@@ -44,13 +51,24 @@ p {
   color: var(--text-secondary);
 }
 
-/* ---------- 通用容器 ---------- */
+/* ---------- 通用容器 ----------
+ * 宽度：最大 1480px 居中，两侧用 clamp 流式留白，宽屏不浪费、窄屏不贴边；
+ * 纵向：作为 flex 容器并 flex:1 撑满内容区，仪表盘页可把卡片拉伸到视口高度，
+ *       避免内容只占顶部、下方留大片空白。
+ */
 .page {
   width: 100%;
   max-width: var(--content-max);
   margin: 0 auto;
-  padding: var(--space-6) var(--space-5) var(--space-7);
+  padding:
+    clamp(16px, 2.2vw, 32px)
+    clamp(16px, 3vw, 40px)
+    clamp(32px, 4vw, 56px);
   animation: page-in var(--duration-base) var(--ease-out);
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .page__header {
@@ -248,12 +266,26 @@ p {
 }
 
 /* ---------- 响应式 ---------- */
+@media (max-width: 1024px) {
+  .grid--3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 900px) {
   .grid--2,
   .grid--3 {
     grid-template-columns: 1fr;
   }
+  /* 底部 Tab 栏高度约 56px + 安全区，页面底部留出空间避免被遮挡 */
   .page {
-    padding: var(--space-4) var(--space-4) calc(var(--space-7) + 64px);
+    padding: var(--space-4) var(--space-4) calc(var(--space-7) + 72px);
+  }
+}
+
+@media (max-width: 480px) {
+  .page {
+    padding-left: 12px;
+    padding-right: 12px;
   }
 }
