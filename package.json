@@ -1,0 +1,30 @@
+{
+  "name": "focus-desk",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "FocusDesk · 个人效率工作台：番茄钟 + 任务管理 + 专注统计（Vue 3 学习项目）",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint . --fix",
+    "lint:check": "eslint .",
+    "format": "prettier --write \"src/**/*.{js,vue,css,md}\""
+  },
+  "dependencies": {
+    "echarts": "^6.0.0",
+    "pinia": "^3.0.3",
+    "vue": "^3.5.13",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "@vitejs/plugin-vue": "^6.0.0",
+    "eslint": "^9.17.0",
+    "eslint-plugin-vue": "^9.32.0",
+    "globals": "^15.14.0",
+    "prettier": "^3.4.2",
+    "vite": "^7.0.0"
+  }
+}

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="FocusDesk · 本地优先的个人效率工作台：番茄钟、任务管理与专注统计" />
+    <title>FocusDesk · 个人效率工作台</title>
+    <script>
+      // 首屏前根据本地偏好设置主题，避免暗色模式闪烁（FOUC）
+      ;(function () {
+        try {
+          var raw = localStorage.getItem('focusdesk:settings')
+          var theme = raw ? JSON.parse(raw).theme : 'system'
+          var dark =
+            theme === 'dark' ||
+            (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+        } catch (e) {
+          document.documentElement.dataset.theme = 'light'
+        }
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
