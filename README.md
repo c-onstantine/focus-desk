@@ -11,6 +11,7 @@
 ![ECharts](https://img.shields.io/badge/ECharts-6-c23531)
 ![Node](https://img.shields.io/badge/Node-%3E%3D18-339933)
 ![local-first](https://img.shields.io/badge/local--first-ff6b35)
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
 </div>
 
@@ -282,6 +283,13 @@ focus-desk/
 FocusDesk 是纯前端应用：不连接任何服务器，不收集、不上传任何数据。
 任务、专注记录与偏好设置仅保存在当前浏览器的 `localStorage` 中；清除浏览器数据或在
 「设置 → 数据管理」中清空后不可恢复，建议定期使用「导出 JSON」备份。
+
+---
+
+## 许可证
+
+本项目基于 [MIT License](./LICENSE) 开源。你可以自由使用、修改、分发与商用，
+只需在副本中保留原始版权声明与许可声明。
 
 ---
 
