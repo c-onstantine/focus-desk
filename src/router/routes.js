@@ -2,7 +2,7 @@
  * 路由表
  *
  * 设计要点：
- * - 重页面（详情 / 统计 / 设置子页 / 引导 / 404）使用 () => import() 懒加载，
+ * - 重页面（详情 / 统计 / 设置子页 / 404）使用 () => import() 懒加载，
  *   Vite 会为它们生成独立 chunk，构建后可在 dist/assets 看到；
  * - meta.title 由全局守卫统一写入 document.title；
  * - meta.keepAlive 标记的页面会被 <keep-alive> 缓存，

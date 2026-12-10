@@ -1,7 +1,8 @@
 <script setup>
 /**
  * AppHeader —— 顶部栏
- * 左侧：当前路由标题 + 日期；右侧：主题快捷切换（inject 主题 API）。
+ * 左侧：面包屑（品牌 / 当前路由）+ 日期；右侧：主题快捷切换（inject 主题 API）。
+ * 页面主标题统一由各视图内的 .page__header > h1 承担，顶栏只做导航上下文，避免重复。
  */
 defineOptions({ name: 'AppHeader' })
 
@@ -26,7 +27,13 @@ const isDark = computed(() => themeApi?.resolvedTheme.value === 'dark')
 <template>
   <div class="header">
     <div class="header__left">
-      <h1 class="header__title">{{ title }}</h1>
+      <!-- 移动端顶栏只显示品牌，页面标题交给视图内 H1，避免重复 -->
+      <span class="header__brand-mobile">FocusDesk</span>
+      <nav class="header__crumb" aria-label="面包屑导航">
+        <RouterLink to="/" class="header__crumb-home">FocusDesk</RouterLink>
+        <span class="header__crumb-sep" aria-hidden="true">/</span>
+        <span class="header__crumb-current">{{ title }}</span>
+      </nav>
       <span class="header__date">{{ todayText }}</span>
     </div>
 
@@ -78,9 +85,41 @@ const isDark = computed(() => themeApi?.resolvedTheme.value === 'dark')
   min-width: 0;
 }
 
-.header__title {
+.header__brand-mobile {
+  display: none;
   font-size: var(--font-lg);
+  font-weight: 800;
+  letter-spacing: -0.02em;
   white-space: nowrap;
+}
+
+.header__crumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--font-sm);
+  white-space: nowrap;
+}
+
+.header__crumb-home {
+  color: var(--text-muted);
+  font-weight: 600;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.header__crumb-home:hover {
+  color: var(--accent);
+}
+
+.header__crumb-sep {
+  color: var(--border-strong);
+  user-select: none;
+}
+
+.header__crumb-current {
+  color: var(--text);
+  font-weight: 700;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -115,7 +154,13 @@ const isDark = computed(() => themeApi?.resolvedTheme.value === 'dark')
   transform: translateY(-1px);
 }
 
-@media (max-width: 640px) {
+/* 移动端：侧边栏变为底部 Tab，顶栏空间有限，隐藏面包屑与日期，改为显示品牌名 */
+@media (max-width: 900px) {
+  .header__brand-mobile {
+    display: inline-block;
+  }
+
+  .header__crumb,
   .header__date {
     display: none;
   }

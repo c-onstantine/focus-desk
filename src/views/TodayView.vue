@@ -93,6 +93,13 @@ function goDetail(id) {
 
 <template>
   <div class="page today-page">
+    <div class="page__header">
+      <div>
+        <h1 class="page__title">今日专注</h1>
+        <p class="page__subtitle">选一个任务，开始今天的第一个番茄</p>
+      </div>
+    </div>
+
     <div class="today-grid">
       <!-- 左：番茄钟 -->
       <section class="card timer-card">
