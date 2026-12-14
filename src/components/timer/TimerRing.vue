@@ -57,10 +57,11 @@ const dashOffset = computed(() => circumference.value * (1 - clampedProgress.val
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  /* 纯 CSS 自适应：宽度跟随卡片，最大不超过 300px，高度按 1:1 比例；
+  /* 纯 CSS 自适应：宽度跟随卡片，最大尺寸由 --ring-size 控制（默认 300px，
+     父级可按视口高度流式覆盖），高度按 1:1 比例；
      内部 SVG 用 viewBox 缩放，手机 / 缩放 / 平板都不会溢出 */
   width: 100%;
-  max-width: 300px;
+  max-width: var(--ring-size, 300px);
   aspect-ratio: 1 / 1;
 }
 

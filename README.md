@@ -40,7 +40,7 @@ FocusDesk 把「专注计时、任务推进、数据复盘」三件事合并到�
 
 ## 界面预览
 
-**今日专注**：SVG 环形进度 + 状态机计时，右侧实时统计与今日待办，计时器滚动时吸附常驻。
+**今日专注**：SVG 环形进度 + 状态机计时；顶部 KPI 指标条（今日分钟 / 番茄数 / 连续天数），下方番茄钟与今日待办两卡严格等高、底部对齐，任务多时列表在卡片内滚动、计时器常驻首屏。
 
 ![今日专注 · 亮色](docs/assets/screenshots/01-today-light.png)
 
@@ -116,7 +116,7 @@ FocusDesk 把「专注计时、任务推进、数据复盘」三件事合并到�
 
 ### 📱 全断点响应式
 - `clamp()` 流式尺寸 + Flex / Grid 撑满链，1920 宽屏不浪费、手机 / 平板 / 浏览器缩放均无横向溢出。
-- 今日页计时器 `sticky` 吸附、右列撑满；≤900px 侧栏变为底部 Tab 并适配 `env(safe-area-inset-bottom)`。
+- 今日页顶部 KPI 条 + 下方等高双列（Grid `minmax(0,1fr)` 行 + 卡片 `height:100%`），桌面端视口锁定、待办列表卡内滚动；≤900px 侧栏变为底部 Tab，主区预留等高底部空间并适配 `env(safe-area-inset-bottom)`。
 
 ### 🧩 工程化
 - 路由懒加载 + `manualChunks` 分包（ECharts 独立 chunk，仅访问统计页时加载）。
@@ -199,7 +199,7 @@ focus-desk/
     ├── router/                 # index.js / routes.js / guards.js
     ├── stores/                 # settings / tasks / stats / timer 四个 Pinia store
     ├── components/
-    │   ├── base/               # BaseButton / BaseInput / BaseModal / BaseEmpty / BaseTag
+    │   ├── base/               # BaseButton / BaseInput / BaseModal / BaseEmpty / BaseTag / StatCard
     │   ├── layout/             # AppLayout / AppHeader / AppSidebar
     │   ├── timer/              # TimerRing（SVG 环）/ TimerControls
     │   └── task/               # TaskItem / TaskForm / TaskFilter
@@ -230,7 +230,7 @@ focus-desk/
 | [08 性能优化实战](./docs/08-性能优化实战.md) | 虚拟列表、`shallowRef`、路由 / 依赖分包、ECharts 按需加载 |
 | [09 浏览器基础与工程实践](./docs/09-浏览器基础与工程实践.md) | 存储、事件、定时器、时区、文件导入导出、CSS 变量、Web Audio |
 | [10 TypeScript 迁移指南](./docs/10-TypeScript迁移指南.md) | `tsconfig`、类型定义、逐文件迁移、常见报错 |
-| [11 响应式布局与配色系统](./docs/11-响应式布局与配色系统.md) | 流式布局、`clamp` / Flex / Grid、`sticky`、`100dvh`、SVG 自适应环、CSS 变量多主题、暗色双属性覆盖、首屏防闪烁 |
+| [11 响应式布局与配色系统](./docs/11-响应式布局与配色系统.md) | 流式布局、`clamp` / Flex / Grid 等高与视口锁定、`sticky`、`100dvh`、SVG 自适应环、CSS 变量多主题、暗色双属性覆盖、首屏防闪烁、ECharts 标签适配 |
 
 完整学习路线与阅读建议见 [docs/README.md](./docs/README.md)。
 

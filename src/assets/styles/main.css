@@ -100,6 +100,10 @@ p {
   padding: var(--space-5);
 }
 
+/* 纵向堆叠的相邻卡片间距。
+   注意：若卡片位于 grid/flex 容器内，间距应由容器 gap 统一控制，
+   需在该容器作用域内把 margin-top 重置为 0；否则第二张起会被额外
+   加上 margin，导致网格项顶部错位、高度不一（TodayView/StatsView 已处理）。 */
 .card + .card {
   margin-top: var(--space-4);
 }

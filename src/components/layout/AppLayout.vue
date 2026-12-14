@@ -87,5 +87,11 @@ import AppSidebar from './AppSidebar.vue'
   .shell__header {
     padding: 0 var(--space-4);
   }
+  /* AppSidebar 在该断点变为 position:fixed 的底部 Tab（实测高约 69px，
+     另加 env(safe-area-inset-bottom)）；主内容区预留等高底部空间，
+     否则滚到页底时最后一张卡片会被固定 Tab 永久遮挡 */
+  .shell__content {
+    padding-bottom: calc(69px + env(safe-area-inset-bottom));
+  }
 }
 </style>

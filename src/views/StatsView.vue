@@ -27,8 +27,27 @@ import { THEME_INJECTION_KEY } from '@/composables/useTheme'
 import { shortLabel, formatDuration } from '@/utils/date'
 import BaseEmpty from '@/components/base/BaseEmpty.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
+import StatCard from '@/components/base/StatCard.vue'
 
 echarts.use([BarChart, PieChart, GridComponent, TooltipComponent, LegendComponent, CanvasRenderer])
+
+// 指标卡图标（24×24 线性图标，与今日页保持同一套风格）
+const ICON_CLOCK = ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', 'M12 7.5V12l3 2']
+const ICON_TOMATO = [
+  'M12 20.5c-4.6 0-8.3-3.3-8.3-7.6 0-3.6 2.9-6.6 6.7-7.1.5-.1 1-.1 1.6-.1s1.1 0 1.6.1c3.8.5 6.7 3.5 6.7 7.1 0 4.3-3.7 7.6-8.3 7.6z',
+  'M12 5.8c0-1.5.6-2.6 1.8-3.4',
+  'M12 6.2c-1.3-1-2.8-1.2-4.2-.6',
+  'M12 6.2c1.3-1 2.8-1.2 4.2-.6'
+]
+const ICON_FLAME = [
+  'M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z'
+]
+const ICON_HOURGLASS = [
+  'M5 22h14',
+  'M5 2h14',
+  'M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22',
+  'M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2'
+]
 
 const statsStore = useStatsStore()
 const settingsStore = useSettingsStore()
@@ -48,10 +67,11 @@ const totalMinutes = computed(() =>
 )
 
 const cards = computed(() => [
-  { label: '今日专注', value: `${statsStore.todayMinutes} 分钟` },
-  { label: '今日番茄', value: `${statsStore.todayCount} 个` },
-  { label: '连续专注', value: `${statsStore.streakDays} 天` },
-  { label: '累计专注', value: formatDuration(totalMinutes.value * 60) }
+  { label: '今日专注', value: statsStore.todayMinutes, unit: '分钟', tone: 'accent', icon: ICON_CLOCK },
+  { label: '今日番茄', value: statsStore.todayCount, unit: '个', tone: 'success', icon: ICON_TOMATO },
+  { label: '连续专注', value: statsStore.streakDays, unit: '天', tone: 'warning', icon: ICON_FLAME },
+  // 累计时长是「1小时23分」这类复合文本，交给 StatCard 以较小字号整体渲染
+  { label: '累计专注', value: formatDuration(totalMinutes.value * 60), tone: 'info', icon: ICON_HOURGLASS }
 ])
 
 function axisColor() {
@@ -126,11 +146,23 @@ function renderPie() {
       {
         name: '标签分布',
         type: 'pie',
-        radius: ['42%', '68%'],
-        center: ['50%', '44%'],
+        // 略缩小半径、中心上移，给外侧标签留出水平空间（窄卡片下尤其重要）
+        radius: ['40%', '62%'],
+        center: ['50%', '45%'],
         avoidLabelOverlap: true,
         itemStyle: { borderColor: cssVar('--bg-elevated') || '#ffffff', borderWidth: 2, borderRadius: 6 },
-        label: { color: axisColor(), formatter: '{b}\n{c}分' },
+        label: {
+          color: axisColor(),
+          formatter: '{b}\n{c}分',
+          // ECharts 6 饼图标签默认 overflow:'truncate' + edgeDistance:'25%'，
+          // 窄卡片里较长的标签名（如「移动端」）会被截成省略号；
+          // 显式关闭截断、收窄边缘预留，配合缩短的引线，保证标签完整显示
+          overflow: 'none',
+          edgeDistance: 8,
+          fontSize: 12,
+          lineHeight: 15
+        },
+        labelLine: { length: 10, length2: 12 },
         data: data.map((d) => ({ name: d.name, value: d.minutes }))
       }
     ]
@@ -190,10 +222,15 @@ onUnmounted(() => {
     </div>
 
     <div class="stat-cards">
-      <div v-for="card in cards" :key="card.label" class="card stat-card">
-        <div class="stat-card__value mono">{{ card.value }}</div>
-        <div class="stat-card__label">{{ card.label }}</div>
-      </div>
+      <StatCard
+        v-for="card in cards"
+        :key="card.label"
+        :value="card.value"
+        :unit="card.unit"
+        :label="card.label"
+        :tone="card.tone"
+        :icon="card.icon"
+      />
     </div>
 
     <div v-if="statsStore.sessions.length === 0" class="card">
@@ -228,37 +265,23 @@ onUnmounted(() => {
 .stat-cards {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(8px, 1.4vw, 16px);
+  gap: clamp(10px, 1.4vw, 16px);
   margin-bottom: var(--space-4);
-}
-
-.stat-card {
-  text-align: center;
-  padding: clamp(12px, 1.8vw, 22px) var(--space-3);
-}
-
-.stat-card__value {
-  font-size: clamp(18px, 2.2vw, 22px);
-  font-weight: 800;
-  color: var(--accent);
-  font-variant-numeric: tabular-nums;
-}
-
-.stat-card__label {
-  margin-top: 4px;
-  font-size: var(--font-xs);
-  color: var(--text-muted);
 }
 
 .charts-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
   gap: var(--space-4);
-  align-items: start;
+  align-items: stretch;
 }
 
 .chart-card {
   min-width: 0;
+  /* grid 间距由 gap 负责，重置全局 .card + .card 的纵向 margin，避免右卡顶部错位 */
+  margin-top: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .chart {
